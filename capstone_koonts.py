@@ -26,3 +26,24 @@ for col in df.select_dtypes(include = "object").columns:
         print(f"\nValue Counts for {col}:")
         print(df[col].value_counts(dropna = False))
 
+# Checking for duplicated data
+print("\nExact duplicates: ", df.duplicated().sum())
+print("Diplicate Load IDs: ", df["Loan ID"].duplicated().sum())
+
+# Checking industry to spot the mispells
+ind_clean = df["Industry"].str.strip().str.title()
+print("\nIndustry value counts after strip/title:")
+print(ind_clean.value_counts())
+
+# Cheack the bad dates that dont parsing
+parsed_dates = pd.to_datetime(df["Application Date"], errors = "coerce")
+print("\nUnparseable Dates (excluding original NaNs):")
+print(df.loc[df["Application Date"].notna() & parsed_dates.isna(), "Application Date"].value_counts())
+
+#Running code shows the dates are really messed up and in diferent formats
+
+# Check loan amount, stripping the formating that makes the data a string 
+print("------------------------------")
+loan_amt = df["Loan Amount"].str.replace("$", "", regex = False).str.replace(",", "", regex = False).astype(float)
+print("n\Loan Amount describe: ")
+print(loan_amt.describe())
