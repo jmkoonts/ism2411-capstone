@@ -13,6 +13,9 @@
 #------------------------------------
 
 import pandas as pd
+from pathlib import Path
+import matplotlib.pyplot as plt
+import seaborn as sns
 
 # ----- 1. LOADING CVS -----
 
@@ -125,3 +128,38 @@ print(df["industry"].value_counts())
 print("------------------------------")
 
 # ----- 3. DERIVED COLUMNS -----
+
+# Making columns
+df["month"] = df["application_date"].dt.month
+df["quarter"] = df["application_date"].dt.quarter
+df["is_default"] = (df["loan_status"] == "Default").astype(int)
+
+# Grouping scores into tiers
+df["credit_tier"] = pd.cut(
+    df["credit_score"],
+    bins = [0, 579, 669, 739, 850], 
+    labels = ["Poor (<580)", "Fair (580-669)", "Good (670-739)", "Excellent (740+)"]
+)
+
+# Grouping business sizes by the amount of employees
+df["business_size"] = pd.cut(
+    df["employees"],
+    bins = [-1, 4, 19, 1000],
+    labels = ["Micro (0-4)", "Small (5-19)", "Medium (20+)"]
+)
+
+# Grouping intrest rates into price tiers
+df["rate_tier"] = pd.cut(
+    df["interest_rate"],
+    bins = [0, 8.5, 11.5, 25],
+    labels = ["Low (<=8.5%)", "Medium (8.5-11.5%)", "High (>11.5%)"]
+)
+
+# ----- 4. Descriptive Summary -----
+
+print("\nDescriptive Stats Cleaned:")
+print(df.describe())
+print("------------------------------")
+print(f"Overall Default Rate: {df['is_default'].mean():.2%}")
+print(f"Total Net Portfolio Profit: ${df['profit'].sum():,.2f}")
+print("------------------------------")
