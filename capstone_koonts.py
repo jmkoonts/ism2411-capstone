@@ -1,6 +1,15 @@
 #------------------------------------
 # Capstone Data Analysis Project
 # Author: Jacob Koonts
+# Date: Fall Semester 2026
+
+# Business Questions:
+# 1. How does the default rate change across the credit score tiers, and at what credit score do the defaults spike?
+# 2. Which industries generate the highest net profit for the bank and which industries have the largest losses, and highest default rates?
+# 3. How do default rates and average profits compare across the different regions in Florida and the size of the business?
+# 4. Do higher risk borrowers pay enough extra intrest to cover up the bank's default losses or do high intrest loans still end up being unprofitable?
+
+# AI Disclosure: I used Gemini to look up pandas/matplotlib syntax, weigh missing value handling options, and listing what I used so I can make the AI Disclosure.
 #------------------------------------
 
 import pandas as pd
@@ -55,7 +64,6 @@ print("------------------------------")
 #Running code shows the dates are really messed up and in diferent formats
 
 # Check loan amount, stripping the formating that makes the data a string 
-print("------------------------------")
 loan_amt = df["Loan Amount"].str.replace("$", "", regex = False).str.replace(",", "", regex = False).astype(float)
 print("\nLoan Amount describe: ")
 print(loan_amt.describe())
@@ -83,4 +91,34 @@ for col in ["loan_amount", "profit"]:
 
 # Now the missing regions: we cant remove everything because we still need the rest of the data in our system so we have to record as unknowns
 df["region"] = df["region"].fillna("Unknown").str.strip()
+
+# To fix unknown data on credit scores were taking the average to not skew data
+# I was between removing it or doing the average 
+# AI acknowledgement: Gemini weighted the diference between making blank or doing the average
+df["credit_score"] = df["credit_score"].fillna(df["credit_score"].median())
+
+# Next were gonna remove the weird numbers in employee counts
+df = df[df["employees"] != 9999]
+
+# Next up were gonna remove unnessicary spaces and fix capitalization diferences so there is nothing that can be two things because of diferent spelling
+df["loan_status"] = df["loan_status"].str.strip().str.title()
+df["industry"] = df["industry"].str.strip().str.title()
+
+# Making the typos the same name so they arent recorded as two seperate things
+df["industry"] = df["industry"].replace(
+    {"Resturants": "Restaurants", "Constrction": "Construction"}
+
+)
+
+# Who wants to see if the code worked? 
+# Me obviously so im gonna print it to check the output
+print("Cleaned Shape", df.shape)
+print("------------------------------")
+print("\nClean Missing Values: ")
+print(df.isnull().sum())
+print("------------------------------")
+print("\nClean Industry Counts:")
+print(df["industry"].value_counts())
+print("------------------------------")
+
 
