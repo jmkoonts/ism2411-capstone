@@ -163,3 +163,33 @@ print("------------------------------")
 print(f"Overall Default Rate: {df['is_default'].mean():.2%}")
 print(f"Total Net Portfolio Profit: ${df['profit'].sum():,.2f}")
 print("------------------------------")
+
+# ----- 5. BUSINESS QUESTIONS -----
+
+# Question 1: How does the default rate change across the credit score tiers,
+# and at what credit score do the defaults spike?
+q1_summary = df.groupby("credit_tier", observed = False).agg(
+    loan_count = ("loan_id", "count"),
+    default_rate = ("is_default", "mean"),
+    avg_profit = ("profit", "mean")
+)
+
+q1_summary["default_pct"] = q1_summary["default_rate"] * 100
+print("\nQuestion 1 - Default Rate by Credit Tiers:")
+print(q1_summary)
+print("------------------------------")
+# Running this discovered that "Fair" credit and below are averaging us losses and good and excellent are profiting
+
+# Displaying the data by making a bar plot
+plt.figure(figsize = (8,5))
+sns.barplot(x = q1_summary.index, y = q1_summary["default_pct"])
+plt.title("Loan Default Rate by Credit Score Tiers")
+plt.xlabel("Credit Score Tier")
+plt.ylabel("Default Rate (%)")
+plt.tight_layout()
+plt.savefig("charts/q1_credit_tier_defaults.png", dpi = 300, bbox_inches = "tight")
+plt.show()
+
+# CHART FINDINGS - QUESTION 1
+# Each credit group roughtly doubles going from Excellent credit to Poor with Excellent rates being around 3.4% and Poor being significantly higher at around 27.5%.
+# This shows the credit score has a HUGE impact on the defaults
