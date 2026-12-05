@@ -61,3 +61,26 @@ print("\nLoan Amount describe: ")
 print(loan_amt.describe())
 print("------------------------------")
 
+# CLEANING THE DATA           (so clean you could eat dinner off it)
+
+#Standardizing column names: Makes them easier to reference in the future when they are the same format
+df.columns = df.columns.str.lower().str.replace(" ", "_")
+# This changed column names to all use underlines instead of spaces
+
+# Next we need to get rid of the dulicated rows so our data doesnt get skewed
+df = df.drop_duplicates()
+
+# All the dates are mixed up with formatting so we are gonna make them all the same
+df["application_date"] = pd.to_datetime(df["application_date"], format = "mixed", errors = "coerce")
+df = df.dropna(subset = ["application_date"])
+
+# The money columns are strips because of the $ symbol and commas = we need to get rid of that so be able to process data
+for col in ["loan_amount", "profit"]:
+    df[col] = (
+        df[col].str.replace("$", "", regex = False).str.replace(",", "", regex = False)
+        .astype(float)
+    )
+
+# Now the missing regions: we cant remove everything because we still need the rest of the data in our system so we have to record as unknowns
+df["region"] = df["region"].fillna("Unknown").str.strip()
+
