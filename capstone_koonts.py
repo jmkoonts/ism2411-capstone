@@ -14,6 +14,8 @@
 
 import pandas as pd
 
+# ----- 1. LOADING CVS -----
+
 # Setting up my data to work with
 DATA_FILE = "data/capstone_finance.csv"
 df = pd.read_csv(DATA_FILE)
@@ -69,8 +71,9 @@ print("\nLoan Amount describe: ")
 print(loan_amt.describe())
 print("------------------------------")
 
-# CLEANING THE DATA           (so clean you could eat dinner off it)
+# ----- 2. CLEANING DATA -----
 
+# CLEANING THE DATA           (so clean you could eat dinner off it)
 #Standardizing column names: Makes them easier to reference in the future when they are the same format
 df.columns = df.columns.str.lower().str.replace(" ", "_")
 # This changed column names to all use underlines instead of spaces
@@ -121,4 +124,4 @@ print("\nClean Industry Counts:")
 print(df["industry"].value_counts())
 print("------------------------------")
 
-
+# ----- 3. DERIVED COLUMNS -----
