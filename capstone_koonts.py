@@ -164,7 +164,7 @@ print(f"Overall Default Rate: {df['is_default'].mean():.2%}")
 print(f"Total Net Portfolio Profit: ${df['profit'].sum():,.2f}")
 print("------------------------------")
 
-# ----- 5. BUSINESS QUESTIONS -----
+# ----- 5. BUSINESS QUESTION 1 -----
 
 # Question 1: How does the default rate change across the credit score tiers,
 # and at what credit score do the defaults spike?
@@ -193,3 +193,47 @@ plt.show()
 # CHART FINDINGS - QUESTION 1
 # Each credit group roughtly doubles going from Excellent credit to Poor with Excellent rates being around 3.4% and Poor being significantly higher at around 27.5%.
 # This shows the credit score has a HUGE impact on the defaults
+
+# ----- 6. BUSINESS QUESTION 2 -----
+# Question 2: Which industries generate the highest net profit for the bank
+# and which industries have the largest losses, and highest default rates?
+
+q2_summary = df.groupby("industry").agg(
+    loan_count = ("loan_id", "count"),
+    default_rate = ("is_default", "mean"), 
+    total_profit = ("profit", "sum")
+).sort_values("total_profit", ascending = False)
+q2_summary["default_pct"] = q2_summary["default_rate"] * 100
+# Grouped data together that is needed for next chart
+print("\nQuestion 2 - Profit and Default Rate By Industry:")
+print(q2_summary)
+print("------------------------------")
+
+# Graph time
+plt.figure(figsize = (10, 5))
+colors = ["#2e7d32" if val >= 0 else "#c62828" for val in q2_summary["total_profit"]]
+plt.bar(q2_summary.index, q2_summary["total_profit"], color = colors)
+plt.axhline(0, color = "black", linewidth = 0.8)
+plt.title("Total Net Profit by Industry ($)")
+plt.xlabel("Industry")
+plt.ylabel("Total Net Profit ($)")
+plt.xticks(rotation = 30, ha = "right")
+plt.tight_layout()
+plt.savefig("charts/q2_industry_profit.png", dpi = 150, bbox_inches = "tight")
+plt.show()
+# CHART FINDING - QUESTION 2
+# These finding are actually super intresting to me. The industry that the loans are for seem to have a strong corilation to the ability to repay
+# From a business perspective I would cut off all resturant loans because they have a huge negative net profit
+# Leading sectors for profits are: Technology, Professional Services, and Heathcare
+# The most unprofitable are: Resturants, construction, and retail. Resturants being the main culperate.
+
+# ----- 7. BUSINESS QUESTION 3 & 4 -----
+from matplotlib.ticker import FuncFormatter
+
+# Question 3: How do default rates and average profits compare across the 
+# different region in Florida and the size of the business?
+q3_region = df.groupby("region").agg(
+    loan_count = ("loan_id", "count"), 
+    default_rate = ("is_default", "mean"), 
+    avg_profit = ("profit", "mean")
+)
