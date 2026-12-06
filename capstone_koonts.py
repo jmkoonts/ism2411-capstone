@@ -221,11 +221,11 @@ plt.xticks(rotation = 30, ha = "right")
 plt.tight_layout()
 plt.savefig("charts/q2_industry_profit.png", dpi = 150, bbox_inches = "tight")
 plt.show()
-# CHART FINDING - QUESTION 2
+# CHART FINDINGS - QUESTION 2
 # These finding are actually super intresting to me. The industry that the loans are for seem to have a strong corilation to the ability to repay
 # From a business perspective I would cut off all resturant loans because they have a huge negative net profit
-# Leading sectors for profits are: Technology, Professional Services, and Heathcare
-# The most unprofitable are: Resturants, construction, and retail. Resturants being the main culperate.
+# Leading sectors for profits are: Technology ($1,920,420.64), Professional Services ($1,649,215.04), and Heathcare ($1,378,169.48)
+# The most unprofitable are: Resturants ($-4,555,808.39), construction ($-835,740.94), and retail ($-793,064.91). Resturants being the main culperate.
 
 # ----- 7. BUSINESS QUESTION 3 & 4 -----
 from matplotlib.ticker import FuncFormatter
@@ -236,4 +236,39 @@ q3_region = df.groupby("region").agg(
     loan_count = ("loan_id", "count"), 
     default_rate = ("is_default", "mean"), 
     avg_profit = ("profit", "mean")
+)
+q3_size = df.groupby("business_size", observed = False).agg(
+    loan_count = ("loan_id", "count"),
+    default_rate = ("is_default", "mean"), 
+    avg_profit = ("profit", "mean")
+)
+
+print("\nQuestion 3A - Region Comparison:")
+print(q3_region)
+print("\nQuestion 3B/Q4 - Business Size Comparison:")
+print(q3_size)
+print("------------------------------")
+
+plt.figure(figsize = (8, 5))
+sns.barplot(x = q3_region.index, y = q3_region["default_rate"] * 100)
+plt.title("Loan Default Rate by Florida Region")
+plt.xlabel("Region")
+plt.ylabel("Default Rate (%)")
+plt.xticks(rotation = 15)
+plt.tight_layout()
+plt.savefig("charts/q3_region_default.png", dpi = 150, bbox_inches = "tight")
+plt.show()
+# CHART FINDINGS - QUESTION 3
+# It was very intresting that the highest default rate by region is the Unknown region at (14.84%),
+# This to me makes it feel like something is off with how the operations and who gets approved is ran because
+# If we are losing money in a location we don't know maybe something is going on there or some type of fraud
+# I feel like the unknown should be tranding with the known regions not skewed higher, something is off
+
+# ----- Question 4 -----
+# Q4: Do higher risk borrowers pay enough extra intrest to cover up
+# the bank's default losses or do high intrest loans still end up being unprofitable?
+q4_summary = df.groupby("rate_tier", observed = False).agg(
+    loan_count = ("loan_id", "count"),
+    avg_credit = ("credit_score", "mean"), 
+    default_rate = ("is_default")
 )
