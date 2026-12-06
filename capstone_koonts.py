@@ -293,3 +293,9 @@ plt.show()
 # The High intrest rate loans have a total profit of ($-4,278,771.21)
 # While the Low intrest rate loans have profits of ($3,191,107.44)
 # The medium tier intrest rate loans have slightly negative profits but roughly in the middle when being compared to the high and low
+
+# ----- 8. SAVE CLEAN DATA -----
+df.to_csv("data/clean_data.csv", index = False)
+print("\nClean data saved to data/clean_data.csv")
+print("Capstone Project Complete!!!!")
+print("\n------------------------------")
