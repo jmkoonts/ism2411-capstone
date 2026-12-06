@@ -270,5 +270,26 @@ plt.show()
 q4_summary = df.groupby("rate_tier", observed = False).agg(
     loan_count = ("loan_id", "count"),
     avg_credit = ("credit_score", "mean"), 
-    default_rate = ("is_default")
+    default_rate = ("is_default", "mean"), 
+    total_profit = ("profit", "sum"),
+    avg_profit = ("profit", "mean")
 )
+print("\nQuestion 4 - Intrest Rate Tiers vs. Default Rate & Net Profit:")
+print(q4_summary)
+print("------------------------------")
+
+plt.figure(figsize = (8, 5))
+colors_q4 = ["#2e7d32" if val >= 0 else "#c62828" for val in q4_summary["total_profit"]]
+plt.bar(q4_summary.index, q4_summary["total_profit"], color = colors_q4)
+plt.axhline(0, color = "black", linewidth = 0.8)
+plt.title("Total Net Profi by Intrest Rate Tier ($)")
+plt.xlabel("Intrest Rate Tier")
+plt.ylabel("Total Net Profit ($)")
+plt.tight_layout()
+plt.savefig("charts/q4_rate_tier_profit.png", dpi = 150, bbox_inches = "tight")
+plt.show()
+# CHART FINDINGS - QUESTION 4
+# The chart shows that the high intrest rate loans are very un-profitable, and I think the rate needs to be increased or they need to stop these in the future
+# The High intrest rate loans have a total profit of ($-4,278,771.21)
+# While the Low intrest rate loans have profits of ($3,191,107.44)
+# The medium tier intrest rate loans have slightly negative profits but roughly in the middle when being compared to the high and low
