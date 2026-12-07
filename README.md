@@ -15,3 +15,9 @@ Data cleaning and exploratory analysis of 5,000 small-business loan records from
 1. Install required Python libraries:
    ```bash
    pip install pandas matplotlib seaborn
+
+2. Run the script from the project root directory:
+   ```bash
+   python capstone_koonts.py
+
+
