@@ -20,4 +20,6 @@ Data cleaning and exploratory analysis of 5,000 small-business loan records from
    ```bash
    python capstone_koonts.py
 
-
+## AI Disclosure
+I used Gemini to look up pandas and matplotlib syntax, weigh missing-value handling options, and structure project checklists. 
+All code execution, data interpretations, written report text, and video narration are my own work.
